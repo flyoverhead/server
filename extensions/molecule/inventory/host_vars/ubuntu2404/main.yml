@@ -1,13 +1,15 @@
 ---
 
-# arm64 lives on ports. Security comes from security.ubuntu.com, where updates
-# land first: archive.ubuntu.com servers lag and 404 on fresh security packages.
+# amd64 uses Azure's mirror: archive. and security.ubuntu.com share one backend pool, which served
+# a fresh security index for hours while some backends 404'd on its packages. arm64 lives on ports.
+ubuntu_molecule_mirror: >-
+  {{ 'http://ports.ubuntu.com/ubuntu-ports'
+  if ansible_facts.architecture == 'aarch64'
+  else 'http://azure.archive.ubuntu.com/ubuntu' }}
+
 server_default_apt_sources:
   - name: ubuntu
-    uris: >-
-      {{ 'http://ports.ubuntu.com/ubuntu-ports'
-      if ansible_facts.architecture == 'aarch64'
-      else 'http://archive.ubuntu.com/ubuntu' }}
+    uris: '{{ ubuntu_molecule_mirror }}'
     suites:
       - '{{ ansible_facts.distribution_release }}'
       - '{{ ansible_facts.distribution_release }}-updates'
@@ -18,10 +20,7 @@ server_default_apt_sources:
       - multiverse
     signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg
   - name: ubuntu-security
-    uris: >-
-      {{ 'http://ports.ubuntu.com/ubuntu-ports'
-      if ansible_facts.architecture == 'aarch64'
-      else 'http://security.ubuntu.com/ubuntu' }}
+    uris: '{{ ubuntu_molecule_mirror }}'
     suites:
       - '{{ ansible_facts.distribution_release }}-security'
     components: *ubuntu_components
