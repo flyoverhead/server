@@ -10,6 +10,31 @@
   when:
     - ansible_facts.system == 'Linux'
 
+- name: install | check starship version
+  ansible.builtin.command:
+    cmd: '{{ ohmyzsh_starship_bin }} --version'
+  register: ohmyzsh_starship_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - ansible_facts.system == 'Linux'
+
+- name: install | starship
+  become: True
+  ansible.builtin.unarchive:
+    src: '{{ ohmyzsh_starship_url }}'
+    dest: '{{ ohmyzsh_starship_bin | dirname }}'
+    remote_src: true
+    include:
+      - starship
+    owner: root
+    group: root
+    mode: '0755'
+  when:
+    - ansible_facts.system == 'Linux'
+    - ohmyzsh_starship_version != ((ohmyzsh_starship_installed.stdout | default('')).split() + ['', ''])[1]
+
 - name: install | clear previous oh-my-zsh install
   ansible.builtin.file:
     path: '{{ ohmyzsh_user_home }}/.oh-my-zsh'

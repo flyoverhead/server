@@ -35,3 +35,8 @@ tasks:
     dir: tests/unit
     cmds:
       - python3 -m pytest -q
+
+  molecule:
+    desc: 'Run a molecule scenario locally: task molecule -- <scenario> [distro] [command]'
+    cmds:
+      - extensions/molecule/utils/controller/run.sh {{.CLI_ARGS}}

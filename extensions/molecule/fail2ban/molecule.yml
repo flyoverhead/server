@@ -1,0 +1,8 @@
+---
+
+ansible:
+  playbooks:
+    prepare: prepare.yml
+
+scenario:
+  name: fail2ban

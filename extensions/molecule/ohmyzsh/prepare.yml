@@ -1,0 +1,9 @@
+---
+
+# The login user ohmyzsh configures is created by the server role.
+- name: prepare
+  hosts: molecule
+  gather_facts: false
+
+  roles:
+    - role: flyoverhead.server.server

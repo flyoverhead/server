@@ -1,0 +1,9 @@
+---
+
+# Creates the login user and moves sshd to 2222, which the systemd role opens in firewalld.
+- name: prepare
+  hosts: molecule
+  gather_facts: false
+
+  roles:
+    - role: flyoverhead.server.server

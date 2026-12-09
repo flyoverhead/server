@@ -1,0 +1,70 @@
+---
+
+# timesyncd is checked by config only: ConditionVirtualization=!container keeps it stopped.
+- name: verify
+  hosts: molecule
+  gather_facts: false
+  become: true
+
+  tasks:
+
+    - name: verify | firewalld state
+      ansible.builtin.command:
+        cmd: firewall-cmd --state
+      register: systemd_verify_firewalld
+      changed_when: false
+
+    - name: verify | firewalld permanent ports
+      ansible.builtin.command:
+        cmd: firewall-cmd --permanent --zone=public --list-ports
+      register: systemd_verify_ports_permanent
+      changed_when: false
+
+    - name: verify | firewalld runtime ports
+      ansible.builtin.command:
+        cmd: firewall-cmd --zone=public --list-ports
+      register: systemd_verify_ports_runtime
+      changed_when: false
+
+    - name: verify | iptables alternative
+      ansible.builtin.command:
+        cmd: update-alternatives --query iptables
+      register: systemd_verify_iptables
+      changed_when: false
+
+    - name: verify | services
+      ansible.builtin.service_facts:
+
+    - name: verify | resolved dns servers
+      ansible.builtin.command:
+        cmd: resolvectl dns
+      register: systemd_verify_resolved_dns
+      changed_when: false
+
+    - name: verify | name resolution
+      ansible.builtin.command:
+        cmd: getent hosts deb.debian.org
+      changed_when: false
+
+    - name: verify | resolv.conf
+      ansible.builtin.stat:
+        path: /etc/resolv.conf
+      register: systemd_verify_resolv_conf
+
+    - name: verify | timesyncd.conf
+      ansible.builtin.slurp:
+        src: /etc/systemd/timesyncd.conf
+      register: systemd_verify_timesyncd
+
+    - name: verify | assert
+      ansible.builtin.assert:
+        that:
+          - systemd_verify_firewalld.stdout == 'running'
+          - "'2222/tcp' in systemd_verify_ports_permanent.stdout.split()"
+          - "'2222/tcp' in systemd_verify_ports_runtime.stdout.split()"
+          - "systemd_verify_iptables.stdout is search('^Value: /usr/sbin/iptables-nft$', multiline=true)"
+          - ansible_facts.services['systemd-resolved.service'].state == 'running'
+          - systemd_verify_resolved_dns.stdout is search('9\\.9\\.9\\.9')
+          - systemd_verify_resolv_conf.stat.lnk_target | default('') is search('stub-resolv\\.conf$')
+          - (systemd_verify_timesyncd.content | b64decode) is search('^NTP=0\\.europe\\.pool\\.ntp\\.org', multiline=true)
+        quiet: true

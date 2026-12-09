@@ -3,10 +3,10 @@
 [![Version](https://img.shields.io/badge/version-4.1.0-blue)](galaxy.yml)
 [![ansible-core](https://img.shields.io/badge/ansible--core-%E2%89%A52.16-black?logo=ansible&logoColor=white)](https://docs.ansible.com/ansible-core/devel/index.html)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-green)](https://www.gnu.org/licenses/gpl-3.0)
-[![Platform](https://img.shields.io/badge/platform-Debian%2012%20%7C%2013-A81D33?logo=debian&logoColor=white)](#-supported-os)
+[![Platform](https://img.shields.io/badge/platform-Debian%2012%20%7C%2013%20%7C%20Ubuntu%2024.04-A81D33?logo=debian&logoColor=white)](#-supported-os)
 [![Roles](https://img.shields.io/badge/roles-4-orange)](#-roles)
 
-Remote server configuration: the base Debian setup, systemd networking and
+Remote server configuration: the base Debian/Ubuntu setup, systemd networking and
 firewalling, a zsh login shell and fail2ban.
 
 These roles configure a machine you already have. Provisioning it — creating
@@ -25,7 +25,8 @@ the VPS at a provider — is out of scope.
 - Outbound access to `github.com`: the `server` role's `uv` install pulls a
   pinned release tarball from `github.com/astral-sh/uv` on every fresh host
 
-- Task `>=3.20`, Vagrant and a VMware Fusion provider, for the test harness only
+- Task `>=3.20` and Docker for the molecule tests; Vagrant and a VMware Fusion
+  provider for the Vagrant harness
 
 ### Installation
 
@@ -82,10 +83,12 @@ bootstrap the first run.
 
 | OS | Status |
 | :--- | :--- |
-| Debian 12 "Bookworm" (AArch64, x86_64) | Tested |
-| Debian 13 "Trixie" | Supported, untested |
+| Debian 12 "Bookworm" (AArch64, x86_64) | Tested (molecule) |
+| Debian 13 "Trixie" (AArch64, x86_64) | Tested (molecule) |
+| Ubuntu 24.04 "Noble" (AArch64, x86_64) | Tested (molecule); replace `server_default_apt_sources` with the Ubuntu archive |
 
-Everything is apt-based and Debian-family only. The `systemd` role installs
+x86_64 runs in CI on every change; AArch64 was run locally. Everything is
+apt-based and Debian-family only. The `systemd` role installs
 `libnss-resolve` instead of `systemd-resolved` below Debian 12, but nothing
 older is tested.
 
@@ -128,18 +131,48 @@ role, collected once here:
 
 ## 🧪 Testing
 
+### Molecule
+
+Every role has a molecule scenario under `extensions/molecule/<role>/`, run in
+CI on Debian 12, Debian 13 and Ubuntu 24.04. Each run builds a systemd
+container per distribution from the official image and drives it over SSH the
+way a fresh VPS is driven: first contact as `root` with a password, the
+`server` role creates the login user, moves sshd to port 2222 and switches to
+key-only login. Scenarios that depend on other roles run them in `prepare.yml`.
+The sequence is converge, idempotence (any `changed` fails), verify.
+
+```bash
+task molecule -- server                 # all three distributions
+task molecule -- systemd debian13       # one distribution
+task molecule -- fail2ban debian12,ubuntu2404 converge   # any molecule command
+```
+
+`task molecule` runs molecule in a controller container on the test network,
+because Docker Desktop on macOS does not route to container IPs; it needs only
+Docker. On Linux, `MOLECULE_DISTRO=debian13 molecule test -s server` works
+directly after installing `sshpass` (the first contact logs in with a password),
+`pip install -r extensions/molecule/requirements.txt`,
+`ansible-galaxy collection install -r extensions/molecule/requirements.yml`
+and `ansible-galaxy collection install .`.
+
+CI runs the scenarios whose role, or a role their `prepare.yml` runs, changed
+in a pull request; push to `main`, the Monday schedule and a manual run test
+everything. Not covered in containers: the networkd takeover
+(`systemd_networkd`), `server_upgrade`, and timesyncd actually running
+(`ConditionVirtualization=!container`; only its config is checked).
+
+### Vagrant
+
 ```bash
 task deploy      # vagrant up, then run tests/playbook.yml against it
 task provision   # re-run the playbook
 task destroy
 ```
 
-The harness leaves sshd on port 22 so `vagrant ssh` keeps working, which means
-**the sshd port migration in `server/tasks/ssh.yml` is the one path it does not
-cover** — exercising it needs a host whose port you are willing to move out
-from under the provider. `tests/group_vars/systemd.yml` likewise ships
-`systemd_networkd: []`, with the networkd definition commented out, for the
-reason given in that file.
+The harness leaves sshd on port 22 so `vagrant ssh` keeps working, so the sshd
+port migration in `server/tasks/ssh.yml` is covered by molecule only.
+`tests/group_vars/systemd.yml` likewise ships `systemd_networkd: []`, with the
+networkd definition commented out, for the reason given in that file.
 
 ## 📄 License
 

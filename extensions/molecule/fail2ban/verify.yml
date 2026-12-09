@@ -1,0 +1,35 @@
+---
+
+- name: verify
+  hosts: molecule
+  gather_facts: false
+  become: true
+
+  tasks:
+
+    - name: verify | services
+      ansible.builtin.service_facts:
+
+    - name: verify | sshd jail
+      ansible.builtin.command:
+        cmd: fail2ban-client get sshd {{ item }}
+      register: fail2ban_verify_jail
+      changed_when: false
+      loop:
+        - actions
+        - maxretry
+
+    - name: verify | jail.local
+      ansible.builtin.slurp:
+        src: /etc/fail2ban/jail.local
+      register: fail2ban_verify_jail_local
+
+    - name: verify | assert
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['fail2ban.service'].state == 'running'
+          - fail2ban_verify_jail.results[0].stdout is search('firewallcmd-rich-rules')
+          - fail2ban_verify_jail.results[1].stdout | trim == '3'
+          - (fail2ban_verify_jail_local.content | b64decode) is search('^port = 2222$', multiline=true)
+          - (fail2ban_verify_jail_local.content | b64decode) is not search('telegram')
+        quiet: true

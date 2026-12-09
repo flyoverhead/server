@@ -1,0 +1,102 @@
+---
+
+# Reaching the host at all proves the port move and key login: inventory
+# connects as `molecule` on 2222 with the generated key.
+- name: verify
+  hosts: molecule
+  gather_facts: true
+  become: true
+
+  vars:
+    server_verify_sources: >-
+      {{ ['ubuntu'] if ansible_facts.distribution == 'Ubuntu'
+      else ['debian', 'debian-security'] }}
+
+  tasks:
+
+    - name: verify | load role defaults
+      ansible.builtin.include_vars:
+        file: '{{ lookup("env", "MOLECULE_PROJECT_DIRECTORY") }}/roles/server/defaults/main.yml'
+        name: server_verify_defaults
+
+    - name: verify | effective sshd config
+      ansible.builtin.command:
+        cmd: sshd -T
+      register: server_verify_sshd
+      changed_when: false
+
+    - name: verify | listening sockets
+      ansible.builtin.command:
+        cmd: ss -Hltn
+      register: server_verify_ss
+      changed_when: false
+
+    - name: verify | root shadow entry
+      ansible.builtin.getent:
+        database: shadow
+        key: root
+
+    - name: verify | login user
+      ansible.builtin.getent:
+        database: passwd
+        key: molecule
+
+    - name: verify | sudoers drop-in
+      ansible.builtin.slurp:
+        src: /etc/sudoers.d/molecule
+      register: server_verify_sudoers
+
+    - name: verify | uv version
+      ansible.builtin.command:
+        cmd: /usr/local/bin/uv --version
+      register: server_verify_uv
+      changed_when: false
+
+    - name: verify | apt sources
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list.d/{{ item }}.sources
+      register: server_verify_sources_files
+      loop: '{{ server_verify_sources }}'
+
+    - name: verify | sources.list
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list
+      register: server_verify_sources_list
+
+    - name: verify | hosts file
+      ansible.builtin.slurp:
+        src: /etc/hosts
+      register: server_verify_hosts
+
+    - name: verify | virtualenv
+      ansible.builtin.stat:
+        path: /home/molecule/.venv/bin/python
+      register: server_verify_venv
+
+    - name: verify | localtime
+      ansible.builtin.stat:
+        path: /etc/localtime
+      register: server_verify_localtime
+
+    - name: verify | assert
+      ansible.builtin.assert:
+        that:
+          - "'port 2222' in server_verify_sshd.stdout_lines"
+          - "'passwordauthentication no' in server_verify_sshd.stdout_lines"
+          - "'permitrootlogin no' in server_verify_sshd.stdout_lines"
+          - "'kbdinteractiveauthentication no' in server_verify_sshd.stdout_lines"
+          - server_verify_ss.stdout is search(':2222\\s')
+          - server_verify_ss.stdout is not search(':22\\s')
+          - ansible_facts.getent_shadow.root[0] == '*'
+          - ansible_facts.getent_passwd.molecule[4] == '/home/molecule'
+          - "'molecule ALL=(ALL) NOPASSWD:ALL' in (server_verify_sudoers.content | b64decode)"
+          - server_verify_uv.stdout.split()[1] == server_verify_defaults.server_uv_version
+          - server_verify_sources_files.results | map(attribute='content') | map('b64decode')
+            | select('search', '(?m)^# Ansible managed') | select('search', '(?m)^Signed-By:')
+            | list | length == server_verify_sources | length
+          - (server_verify_sources_list.content | b64decode) is search('DO NOT EDIT HERE')
+          - (server_verify_hosts.content | b64decode) is search('\\b' ~ inventory_hostname ~ '\\b')
+          - server_verify_venv.stat.exists
+          - server_verify_localtime.stat.lnk_target is search('Europe/Moscow$')
+          - ansible_facts.hostname == inventory_hostname
+        quiet: true

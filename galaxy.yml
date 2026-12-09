@@ -30,6 +30,7 @@ issues: https://github.com/flyoverhead/server/issues
 # the top level
 build_ignore:
   - '*.DS_Store'
+  - .github
   - .ansible
   - .ansible-lint
   - .claude
@@ -44,4 +45,5 @@ build_ignore:
   - Taskfile.yml
   - Vagrantfile
   - docs
+  - extensions
   - tests

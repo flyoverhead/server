@@ -1,0 +1,11 @@
+---
+
+# fail2ban bans through firewalld rich rules (systemd role) and watches the
+# sshd port the server role sets.
+- name: prepare
+  hosts: molecule
+  gather_facts: false
+
+  roles:
+    - role: flyoverhead.server.server
+    - role: flyoverhead.server.systemd
