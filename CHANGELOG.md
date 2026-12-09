@@ -24,10 +24,12 @@ All notable changes to `flyoverhead.server`.
   platform, reinstalled when the installed version differs. `starship` is no
   longer in `ohmyzsh_dependencies`; an apt-installed starship from earlier
   versions is left in place and shadowed by `/usr/local/bin`.
-- The Ubuntu `server_default_apt_sources` example (molecule `host_vars`) takes
-  `-security` from `security.ubuntu.com`, as Ubuntu itself does, instead of
-  `archive.ubuntu.com`, whose servers lag behind fresh security updates and
-  404 on them: CI failed twice on `libheif 1.17.6-1ubuntu4.11`.
+- The Ubuntu molecule `host_vars` use `azure.archive.ubuntu.com` on amd64.
+  `archive.ubuntu.com` and `security.ubuntu.com` share one backend pool,
+  which served the `noble-security` index with `libheif 1.17.6-1ubuntu4.11`
+  for over three hours while some backends still returned 404 for its
+  packages; CI failed three times on it. Azure's mirror syncs packages
+  before indexes. arm64 (local runs) stays on `ports.ubuntu.com`.
 
 ### Removed
 
