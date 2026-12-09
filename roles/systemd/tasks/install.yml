@@ -43,18 +43,6 @@
         name: firewalld
         state: stopped
 
-    - name: install | activate nftables
-      community.general.alternatives:
-        name: '{{ item }}'
-        path: /usr/sbin/{{ item }}-nft
-      loop:
-        - iptables
-        - ip6tables
-        - arptables
-        - ebtables
-      notify:
-        - system | reboot
-
 - name: install | resolved
   become: true
   ansible.builtin.apt:

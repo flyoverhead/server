@@ -9,7 +9,7 @@
 
   vars:
     server_verify_sources: >-
-      {{ ['ubuntu'] if ansible_facts.distribution == 'Ubuntu'
+      {{ ['ubuntu', 'ubuntu-security'] if ansible_facts.distribution == 'Ubuntu'
       else ['debian', 'debian-security'] }}
 
   tasks:

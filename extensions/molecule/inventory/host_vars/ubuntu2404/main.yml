@@ -1,6 +1,7 @@
 ---
 
-# Ubuntu serves security from the same archive, and arm64 lives on ports.
+# arm64 lives on ports. Security comes from security.ubuntu.com, where updates
+# land first: archive.ubuntu.com servers lag and 404 on fresh security packages.
 server_default_apt_sources:
   - name: ubuntu
     uris: >-
@@ -10,10 +11,18 @@ server_default_apt_sources:
     suites:
       - '{{ ansible_facts.distribution_release }}'
       - '{{ ansible_facts.distribution_release }}-updates'
-      - '{{ ansible_facts.distribution_release }}-security'
-    components:
+    components: &ubuntu_components
       - main
       - restricted
       - universe
       - multiverse
+    signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+  - name: ubuntu-security
+    uris: >-
+      {{ 'http://ports.ubuntu.com/ubuntu-ports'
+      if ansible_facts.architecture == 'aarch64'
+      else 'http://security.ubuntu.com/ubuntu' }}
+    suites:
+      - '{{ ansible_facts.distribution_release }}-security'
+    components: *ubuntu_components
     signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg
