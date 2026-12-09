@@ -24,12 +24,21 @@ All notable changes to `flyoverhead.server`.
   platform, reinstalled when the installed version differs. `starship` is no
   longer in `ohmyzsh_dependencies`; an apt-installed starship from earlier
   versions is left in place and shadowed by `/usr/local/bin`.
+- The Ubuntu `server_default_apt_sources` example (molecule `host_vars`) takes
+  `-security` from `security.ubuntu.com`, as Ubuntu itself does, instead of
+  `archive.ubuntu.com`, whose servers lag behind fresh security updates and
+  404 on them: CI failed twice on `libheif 1.17.6-1ubuntu4.11`.
 
 ### Removed
 
 - **ohmyzsh**: the task that deleted `~/.p10k.zsh` and the powerlevel10k
   theme left over from 3.x. Hosts are expected to get the role freshly
   deployed; a 3.x host keeps those files, which nothing loads any more.
+- **systemd**: the task that switched iptables, ip6tables, arptables and
+  ebtables to their `-nft` alternatives and queued a reboot. The `-nft`
+  variants are the defaults on Debian 12, Debian 13 and Ubuntu 24.04 (molecule
+  checks `iptables`). A host switched to legacy iptables by hand is no
+  longer switched back. firewalld's backend is still set by `FirewallBackend`.
 
 ## 4.1.0
 

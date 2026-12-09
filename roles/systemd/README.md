@@ -80,10 +80,6 @@ parent through `device` are attached to that parent as `Tunnel=` entries.
   `/etc/network/interfaces` changes, which in practice is the first takeover. The default is `[]`, which skips all
   of this. Get the interface definition right before you set it on a remote
   host you cannot console into.
-- **Switching iptables to the nftables backend also queues a reboot**, via the
-  `community.general.alternatives` task in the install block. That block only
-  runs when one of the four packages is missing, so in practice it is the first
-  run only.
 - `resolvconf` is stopped and masked once `resolved.conf` is written, and
   `/etc/systemd/resolved.conf.d/resolved.conf` sets `DNSStubListener` from
   `systemd_resolved.stub_listener`. Leaving the stub listener on means

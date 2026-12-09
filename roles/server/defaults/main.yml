@@ -31,10 +31,10 @@ server_apt_components:
 # stanza in /etc/apt/sources.list.d/<name>.sources; every field but `name`
 # takes a scalar or a list.
 #
-# This default is the Debian layout -- note the `-security` suffix, which is
-# a Debian-ism: Ubuntu serves its security suite from the same URI, so an
-# Ubuntu caller replaces this variable with a single four-suite entry, as
-# extensions/molecule/inventory/host_vars/ubuntu2404 does for Ubuntu 24.04.
+# This default is the Debian layout -- note the `-security` URI suffix, a
+# Debian-ism. An Ubuntu caller replaces this variable with the Ubuntu archive
+# and security.ubuntu.com, as extensions/molecule/inventory/host_vars/ubuntu2404
+# does for Ubuntu 24.04.
 #
 # Both entries pin `signed_by` to the Debian archive keyring rather than
 # leaving apt to verify against every key in `trusted.gpg.d`. A `Signed-By`
