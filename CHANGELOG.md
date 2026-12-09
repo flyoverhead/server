@@ -39,6 +39,11 @@ All notable changes to `flyoverhead.server`.
   variants are the defaults on Debian 12, Debian 13 and Ubuntu 24.04 (molecule
   checks `iptables`). A host switched to legacy iptables by hand is no
   longer switched back. firewalld's backend is still set by `FirewallBackend`.
+- The Vagrant harness (`Vagrantfile`, `tests/playbook.yml` and its inventory,
+  `task deploy`/`provision`/`destroy`): the molecule scenarios replace it.
+  It ran one Debian 12 arm64 VM by hand. What molecule does not replace:
+  timesyncd actually running, and arm64 in CI (CI runs x86_64; arm64 is
+  covered by local `task molecule` runs on Apple Silicon). `tests/unit` stays.
 
 ## 4.1.0
 

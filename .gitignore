@@ -1,6 +1,5 @@
 *.pub
 .vscode
-.vagrant
 .ansible-lint
 .pre-commit-config.yaml
 .tflint.hcl
