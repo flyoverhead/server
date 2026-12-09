@@ -25,8 +25,7 @@ the VPS at a provider — is out of scope.
 - Outbound access to `github.com`: the `server` role's `uv` install pulls a
   pinned release tarball from `github.com/astral-sh/uv` on every fresh host
 
-- Task `>=3.20` and Docker for the molecule tests; Vagrant and a VMware Fusion
-  provider for the Vagrant harness
+- Task `>=3.20` and Docker for the molecule tests
 
 ### Installation
 
@@ -157,22 +156,9 @@ and `ansible-galaxy collection install .`.
 
 CI runs the scenarios whose role, or a role their `prepare.yml` runs, changed
 in a pull request; push to `main`, the Monday schedule and a manual run test
-everything. Not covered in containers: the networkd takeover
-(`systemd_networkd`), `server_upgrade`, and timesyncd actually running
+everything. Not covered: the networkd takeover (`systemd_networkd`),
+`server_upgrade`, and timesyncd actually running
 (`ConditionVirtualization=!container`; only its config is checked).
-
-### Vagrant
-
-```bash
-task deploy      # vagrant up, then run tests/playbook.yml against it
-task provision   # re-run the playbook
-task destroy
-```
-
-The harness leaves sshd on port 22 so `vagrant ssh` keeps working, so the sshd
-port migration in `server/tasks/ssh.yml` is covered by molecule only.
-`tests/group_vars/systemd.yml` likewise ships `systemd_networkd: []`, with the
-networkd definition commented out, for the reason given in that file.
 
 ## 📄 License
 
