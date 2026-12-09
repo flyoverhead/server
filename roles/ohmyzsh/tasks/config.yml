@@ -16,15 +16,6 @@
     - ohmyzsh_repo_clone.failed
     - not 'Local modifications exist in the destination' in ohmyzsh_repo_clone.msg
 
-- name: config | remove powerlevel10k
-  become: True
-  ansible.builtin.file:
-    path: '{{ item }}'
-    state: absent
-  loop:
-    - '{{ ohmyzsh_user_home }}/.oh-my-zsh/custom/themes/powerlevel10k'
-    - '{{ ohmyzsh_user_home }}/.p10k.zsh'
-
 - name: config | .zshrc
   become: True
   ansible.builtin.template:

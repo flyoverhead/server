@@ -12,6 +12,9 @@ galaxy_info:
       versions:
         - bookworm
         - trixie
+    - name: Ubuntu
+      versions:
+        - noble
   galaxy_tags:
     - starship
     - shell

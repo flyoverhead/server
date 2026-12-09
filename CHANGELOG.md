@@ -2,6 +2,35 @@
 
 All notable changes to `flyoverhead.server`.
 
+## 2026-12-09
+
+### Added
+
+- Molecule scenarios for every role (`extensions/molecule/`), run in GitHub
+  Actions on Debian 12, Debian 13 and Ubuntu 24.04 over SSH, including the
+  sshd port move. `task molecule -- <scenario> [distro]` runs them locally.
+  `extensions/` is excluded from the built collection.
+- Ubuntu 24.04 (noble) in every role's `meta/main.yml` platforms and the
+  README, now that the scenarios pass on it. Ubuntu needs
+  `server_default_apt_sources` replaced with the Ubuntu archive; the
+  molecule inventory has a working example.
+
+### Fixed
+
+- **ohmyzsh**: the role no longer fails on Debian 12 and Ubuntu 24.04. Since
+  4.0.0 it installed `starship` from apt, a package only Debian 13 has.
+  starship now comes from its pinned GitHub release (static musl build,
+  `ohmyzsh_starship_version: 1.28.0`) into `/usr/local/bin/starship` on every
+  platform, reinstalled when the installed version differs. `starship` is no
+  longer in `ohmyzsh_dependencies`; an apt-installed starship from earlier
+  versions is left in place and shadowed by `/usr/local/bin`.
+
+### Removed
+
+- **ohmyzsh**: the task that deleted `~/.p10k.zsh` and the powerlevel10k
+  theme left over from 3.x. Hosts are expected to get the role freshly
+  deployed; a 3.x host keeps those files, which nothing loads any more.
+
 ## 4.1.0
 
 ### Changed

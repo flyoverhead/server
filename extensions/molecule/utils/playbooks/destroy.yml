@@ -1,0 +1,15 @@
+---
+
+# The network is left in place: a local controller container is attached to it.
+- name: destroy
+  hosts: molecule
+  connection: local
+  gather_facts: false
+
+  tasks:
+
+    - name: destroy | container
+      community.docker.docker_container:
+        name: molecule-{{ inventory_hostname }}
+        state: absent
+        force_kill: true

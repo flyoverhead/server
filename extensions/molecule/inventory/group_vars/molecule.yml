@@ -1,0 +1,38 @@
+---
+
+molecule_network:
+  name: molecule
+  subnet: 172.30.99.0/24
+  ip_range: 172.30.99.0/25
+
+molecule_ssh_key: molecule_ed25519
+
+# The login user `server` creates. It does not exist on first contact, so the
+# role falls back to default_user, as it does on a fresh VPS image.
+ansible_user: molecule
+ansible_password: test-login-pw
+ansible_ssh_private_key_file: ~/.ssh/{{ molecule_ssh_key }}
+ansible_ssh_common_args: -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+
+# Not 22, so `server` moves sshd here (tasks/ssh.yml).
+ansible_port: 2222
+
+default_user: root
+default_password: test-root-pw
+
+server_user:
+  name: molecule
+  group: molecule
+  home: /home/molecule
+  password: test-login-pw
+  authorized_ssh_keys:
+    - '{{ molecule_ssh_key }}'
+
+server_apt_mirror: http://deb.debian.org/debian
+server_upgrade: false
+
+# A non-empty list rewrites Docker's eth0 and reboots into a broken network.
+systemd_networkd: []
+
+fail2ban_telegram_bot_token: ''
+fail2ban_telegram_chat_id: ''

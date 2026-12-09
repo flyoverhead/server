@@ -1,0 +1,32 @@
+---
+
+ansible:
+  executor:
+    args:
+      ansible_playbook:
+        - --inventory=${MOLECULE_SCENARIO_DIRECTORY}/../inventory/
+        - --limit=${MOLECULE_DISTRO:-molecule}
+  env:
+    ANSIBLE_FORCE_COLOR: 'true'
+    ANSIBLE_HOST_KEY_CHECKING: 'false'
+  cfg:
+    defaults:
+      callbacks_enabled: profile_tasks
+      interpreter_python: auto_silent
+    ssh_connection:
+      pipelining: true
+  playbooks:
+    create: ../utils/playbooks/create.yml
+    destroy: ../utils/playbooks/destroy.yml
+    converge: converge.yml
+    verify: verify.yml
+
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - converge
+    - idempotence
+    - verify
+    - destroy

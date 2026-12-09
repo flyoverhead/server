@@ -33,9 +33,8 @@ server_apt_components:
 #
 # This default is the Debian layout -- note the `-security` suffix, which is
 # a Debian-ism: Ubuntu serves its security suite from the same URI, so an
-# Ubuntu caller replaces this variable with a single four-suite entry. Ubuntu
-# support is an untested capability of this interface, not a validated
-# platform -- see meta/main.yml.
+# Ubuntu caller replaces this variable with a single four-suite entry, as
+# extensions/molecule/inventory/host_vars/ubuntu2404 does for Ubuntu 24.04.
 #
 # Both entries pin `signed_by` to the Debian archive keyring rather than
 # leaving apt to verify against every key in `trusted.gpg.d`. A `Signed-By`

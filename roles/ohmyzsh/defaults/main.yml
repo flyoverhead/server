@@ -8,7 +8,6 @@ ohmyzsh_dependencies:
   - curl
   - fzf
   - git
-  - starship
   - zsh
 
 ohmyzsh_install_plugins:
@@ -24,6 +23,18 @@ ohmyzsh_install_plugins:
   - name: zsh-syntax-highlighting
     url: https://github.com/zsh-users/zsh-syntax-highlighting.git
     branch: master
+
+# Debian 12 and Ubuntu 24.04 package no starship
+ohmyzsh_starship_version: 1.28.0
+ohmyzsh_starship_bin: /usr/local/bin/starship
+ohmyzsh_starship_target:
+  aarch64: aarch64-unknown-linux-musl
+  armv7l: arm-unknown-linux-musleabihf
+  i686: i686-unknown-linux-musl
+  x86_64: x86_64-unknown-linux-musl
+ohmyzsh_starship_url: >-
+  https://github.com/starship/starship/releases/download/v{{ ohmyzsh_starship_version }}/starship-{{
+  ohmyzsh_starship_target[ansible_facts.architecture] }}.tar.gz
 
 # Rendered to `~/.config/starship.toml`. `ohmyzsh_starship_settings_extra` is
 # merged over it recursively, so one module can change without copying it all.

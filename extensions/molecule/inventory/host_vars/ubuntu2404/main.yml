@@ -1,0 +1,19 @@
+---
+
+# Ubuntu serves security from the same archive, and arm64 lives on ports.
+server_default_apt_sources:
+  - name: ubuntu
+    uris: >-
+      {{ 'http://ports.ubuntu.com/ubuntu-ports'
+      if ansible_facts.architecture == 'aarch64'
+      else 'http://archive.ubuntu.com/ubuntu' }}
+    suites:
+      - '{{ ansible_facts.distribution_release }}'
+      - '{{ ansible_facts.distribution_release }}-updates'
+      - '{{ ansible_facts.distribution_release }}-security'
+    components:
+      - main
+      - restricted
+      - universe
+      - multiverse
+    signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg

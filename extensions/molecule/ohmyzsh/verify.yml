@@ -1,0 +1,58 @@
+---
+
+- name: verify
+  hosts: molecule
+  gather_facts: false
+  become: true
+
+  tasks:
+
+    - name: verify | login user
+      ansible.builtin.getent:
+        database: passwd
+        key: molecule
+
+    - name: verify | plugins
+      ansible.builtin.stat:
+        path: /home/molecule/.oh-my-zsh/custom/plugins/{{ item }}/.git
+      register: ohmyzsh_verify_plugins
+      loop:
+        - zsh-autocomplete
+        - zsh-autosuggestions
+        - zsh-history-substring-search
+        - zsh-syntax-highlighting
+
+    - name: verify | interactive zsh loads .zshrc
+      become: true
+      become_user: molecule
+      ansible.builtin.command:
+        cmd: zsh -i -c 'echo $ZSH'
+      register: ohmyzsh_verify_zsh
+      changed_when: false
+
+    - name: verify | starship.toml
+      ansible.builtin.stat:
+        path: /home/molecule/.config/starship.toml
+      register: ohmyzsh_verify_starship
+
+    - name: verify | starship version
+      ansible.builtin.command:
+        cmd: /usr/local/bin/starship --version
+      register: ohmyzsh_verify_starship_version
+      changed_when: false
+
+    - name: verify | load role defaults
+      ansible.builtin.include_vars:
+        file: '{{ lookup("env", "MOLECULE_PROJECT_DIRECTORY") }}/roles/ohmyzsh/defaults/main.yml'
+        name: ohmyzsh_verify_defaults
+
+    - name: verify | assert
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.getent_passwd.molecule[5] == '/bin/zsh'
+          - ohmyzsh_verify_plugins.results | rejectattr('stat.exists') | list | length == 0
+          - ohmyzsh_verify_zsh.stdout_lines | last == '/home/molecule/.oh-my-zsh'
+          - ohmyzsh_verify_starship.stat.exists
+          - ohmyzsh_verify_starship.stat.pw_name == 'molecule'
+          - ohmyzsh_verify_starship_version.stdout_lines[0].split()[1] == ohmyzsh_verify_defaults.ohmyzsh_starship_version
+        quiet: true
