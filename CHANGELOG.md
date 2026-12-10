@@ -407,6 +407,10 @@ installing the collection and running it unmodified would have hit them.
   but `telegram.conf` is only written when a bot token is configured. With the
   default empty token fail2ban refused to start on an unknown action. The action
   is now only listed when both the token and the chat ID are set.
+- **CI**: the molecule scenario selection no longer passes when `git diff`
+  fails. Its output went through a process substitution, which `set -e`
+  ignores, so a bad or empty base SHA selected no scenarios and the PR went
+  green without running molecule. The script now fails instead.
 
 ### Changed
 
