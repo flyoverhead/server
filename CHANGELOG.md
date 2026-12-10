@@ -2,7 +2,7 @@
 
 All notable changes to `flyoverhead.server`.
 
-## 2026-12-09
+## 4.2.0 - 2026-12-10
 
 ### Added
 
