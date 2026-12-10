@@ -8,7 +8,9 @@ dir=extensions/molecule
 namespace=$(awk '/^namespace:/ {print $2}' galaxy.yml)
 name=$(awk '/^name:/ {print $2}' galaxy.yml)
 
-mapfile -t all < <(find "$dir" -mindepth 2 -maxdepth 2 -name molecule.yml -printf '%h\n' | xargs -n1 basename | sort)
+# Captured first: a failure inside a process substitution would not stop the script under set -e.
+scenarios=$(find "$dir" -mindepth 2 -maxdepth 2 -name molecule.yml -printf '%h\n' | xargs -n1 basename | sort)
+mapfile -t all <<< "$scenarios"
 
 json() { printf '%s\n' "$@" | jq -R . | jq -cs 'map(select(length > 0))'; }
 
@@ -17,7 +19,9 @@ if [[ $event != pull_request ]]; then
   exit 0
 fi
 
-mapfile -t changed < <(git diff --name-only "$base"...HEAD)
+[[ -n $base ]] || { echo 'pull_request needs a base sha' >&2; exit 1; }
+diff=$(git diff --name-only "$base"...HEAD)
+mapfile -t changed <<< "$diff"
 
 for f in "${changed[@]}"; do
   if [[ $f =~ ^($dir/(config\.yml|inventory/|utils/|requirements\.)|requirements\.(txt|yml)$|galaxy\.yml$|\.github/(workflows/ci\.yml|scripts/molecule-)) ]]; then
