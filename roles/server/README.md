@@ -113,9 +113,9 @@ fact-gathering it depends on.
   **only that entry** -- and `apt-get update` still exits 0, so the breakage
   is silent to a caller checking exit status. Only point `signed_by` at a
   keyring known present.
-- The root password is hashed with a salt seeded from `inventory_hostname`, so
-  it is stable across runs. `server_user.password` is hashed **without** a seed,
-  so `user | create` reports `changed` on every run even when nothing differs.
+- Both passwords are hashed with a stable salt, so an unchanged password reports
+  no change: the root password's is seeded from `inventory_hostname`, that of
+  `server_user.password` from `inventory_hostname` and `server_user.name`.
 
 ## Check mode
 
@@ -135,10 +135,6 @@ the host needs restarting for right now.
 It does not work against a host that has not been bootstrapped yet: `user.yml`
 only simulates creating the login user, and every task after it connects as that
 user. Run the role for real once first.
-
-Expect one permanent entry in the diff: `user | create` reports `changed` on
-every run for the unseeded-hash reason above, in a check run as much as a real
-one.
 
 ## Example playbook
 
