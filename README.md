@@ -130,6 +130,11 @@ role, collected once here:
 
 ## 🧪 Testing
 
+### Unit tests
+
+`task test` runs the pytest suite in `tests/unit`: rendered templates and task
+logic, without a host. CI runs it in the lint job.
+
 ### Molecule
 
 Every role has a molecule scenario under `extensions/molecule/<role>/`, run in
